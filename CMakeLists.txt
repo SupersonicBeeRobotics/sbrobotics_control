@@ -10,8 +10,6 @@ find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(sbrobotics_interfaces REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
 
 # ── can_msg_wrapper library ──────────────────────────────────────────────────
 add_library(can_msg_wrapper src/can_msg_wrapper.cpp)
@@ -50,19 +48,6 @@ target_link_libraries(extended_joy PUBLIC
   ${sbrobotics_interfaces_TARGETS}
 )
 
-# ── kinect_aux node ──────────────────────────────────────────────────────────
-add_executable(kinect_aux src/kinect_aux.cpp)
-target_include_directories(kinect_aux PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
-target_link_libraries(kinect_aux PUBLIC
-  rclcpp::rclcpp
-  ${std_msgs_TARGETS}
-  ${sensor_msgs_TARGETS}
-  sensor_msgs::sensor_msgs_library
-  PkgConfig::LIBUSB
-)
-
 # ── ydlidar_g4_node ──────────────────────────────────────────────────────────
 find_package(ydlidar_sdk QUIET)
 if(ydlidar_sdk_FOUND)
@@ -86,7 +71,6 @@ install(
     can_msg_wrapper
     hardware_interface
     extended_joy
-    kinect_aux
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
