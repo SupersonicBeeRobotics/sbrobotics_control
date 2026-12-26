@@ -190,8 +190,7 @@ class CombHardwareInterface {
   rclcpp::Node::SharedPtr node_;
   rclcpp::Publisher<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_pub_;
   rclcpp::Subscription<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_sub_;
-  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr light_left_sub_;
-  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr light_right_sub_;
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr lights_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_front_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_back_sub_;
   std::pair<bool, bool> lights_;

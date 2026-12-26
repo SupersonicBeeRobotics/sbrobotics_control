@@ -79,12 +79,9 @@ CombHardwareInterface::CombHardwareInterface(rclcpp::Node::SharedPtr node)
       [this](const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr msg) {
         CanFeedbackMsgCallback(msg);
       });
-  light_left_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
-      kDefaultLeftLightTopic, 1,
-      [this](const std_msgs::msg::Bool& msg) { lights_.first = msg.data; });
-  light_right_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
-      kDefaultRightLightTopic, 1,
-      [this](const std_msgs::msg::Bool& msg) { lights_.second = msg.data; });
+  lights_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
+      kDefaultLightsTopic, 1,
+      [this](const std_msgs::msg::Bool& msg) { lights_ = {msg.data, msg.data}; });
   camera_tilt_front_sub_ = node_->create_subscription<std_msgs::msg::Float64>(
       kDefaultFrontCameraTiltTopic, 1,
       [this](const std_msgs::msg::Float64::ConstSharedPtr msg) {
