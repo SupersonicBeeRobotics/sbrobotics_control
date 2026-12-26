@@ -35,19 +35,6 @@ target_link_libraries(hardware_interface PUBLIC
   ${sbrobotics_interfaces_TARGETS}
 )
 
-# ── extended_joy node ────────────────────────────────────────────────────────
-add_executable(extended_joy src/extended_joy.cpp)
-target_include_directories(extended_joy PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
-target_link_libraries(extended_joy PUBLIC
-  rclcpp::rclcpp
-  ${std_msgs_TARGETS}
-  ${sensor_msgs_TARGETS}
-  sensor_msgs::sensor_msgs_library
-  ${sbrobotics_interfaces_TARGETS}
-)
-
 # ── ydlidar_g4_node ──────────────────────────────────────────────────────────
 find_package(ydlidar_sdk QUIET)
 if(ydlidar_sdk_FOUND)
@@ -70,7 +57,6 @@ install(
   TARGETS
     can_msg_wrapper
     hardware_interface
-    extended_joy
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
