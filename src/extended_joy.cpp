@@ -1,6 +1,6 @@
-#include "jimmbot_base/extended_joy.hpp"
+#include "sbrobotics_control/extended_joy.hpp"
 
-namespace jimmbot_base {
+namespace sbrobotics_control {
 /**
  * Internal members of class. This is the pimpl idiom, and allows more
  * flexibility in adding parameters later without breaking ABI compatibility,
@@ -25,7 +25,7 @@ struct TeleopTwistJoyExtended::Impl {
   rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr joy_sub;
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr camera_possition_pub_front;
   rclcpp::Publisher<std_msgs::msg::Float64>::SharedPtr camera_possition_pub_back;
-  rclcpp::Publisher<jimmbot_msgs::msg::ExtnDataStamped>::SharedPtr extn_data_pub;
+  rclcpp::Publisher<sbrobotics_interfaces::msg::ExtnDataStamped>::SharedPtr extn_data_pub;
 
   std::map<std::string, int> axis_linear_map;
   std::map<std::string, std::map<std::string, double> > scale_linear_map;
@@ -45,7 +45,7 @@ TeleopTwistJoyExtended::TeleopTwistJoyExtended(rclcpp::Node* node) {
   pimpl_->camera_possition_pub_back =
       node->create_publisher<std_msgs::msg::Float64>("camera_tilt_back", 1);
   pimpl_->extn_data_pub =
-      node->create_publisher<jimmbot_msgs::msg::ExtnDataStamped>("extn_data", 1);
+      node->create_publisher<sbrobotics_interfaces::msg::ExtnDataStamped>("extn_data", 1);
   pimpl_->joy_sub = node->create_subscription<sensor_msgs::msg::Joy>(
       "joy", 1,
       [this](const sensor_msgs::msg::Joy::ConstSharedPtr msg) {
@@ -134,9 +134,9 @@ bool TeleopTwistJoyExtended::Impl::ReturnSwitchStateFromPush(bool state) {
 void TeleopTwistJoyExtended::Impl::SendExtnDataMsg(
     const sensor_msgs::msg::Joy::ConstSharedPtr& joy_msg,
     const std::string& which_map) {
-  jimmbot_msgs::msg::ExtnDataStamped extn_data_msg;
+  sbrobotics_interfaces::msg::ExtnDataStamped extn_data_msg;
 
-  extn_data_msg.header.frame_id = "/jimmbot/extn_data";
+  extn_data_msg.header.frame_id = "/comb/extn_data";
   extn_data_msg.header.stamp = node->now();
   extn_data_msg.extn_data.inverse_movement = static_cast<uint8_t>(
       ReturnSwitchStateFromPush(joy_msg->buttons[inverse_movement] != 0));
@@ -156,12 +156,12 @@ void TeleopTwistJoyExtended::Impl::JoyCallback(
     SendExtnDataMsg(joy_msg, "normal");
   }
 }
-}  // end namespace jimmbot_base
+}  // end namespace sbrobotics_control
 
 int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
   auto node = std::make_shared<rclcpp::Node>("extended_joy_node");
-  jimmbot_base::TeleopTwistJoyExtended joy_teleop_extended(node.get());
+  sbrobotics_control::TeleopTwistJoyExtended joy_teleop_extended(node.get());
   rclcpp::spin(node);
   rclcpp::shutdown();
   return EXIT_SUCCESS;

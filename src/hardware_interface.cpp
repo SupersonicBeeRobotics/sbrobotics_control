@@ -1,10 +1,10 @@
 /**
- * @file jimmbot_hardware_interface.hpp
+ * @file sbrobotics_control_interface.hpp
  * @author Mergim Halimi (m.halimi123@gmail.com)
- * @brief This file contains the implementation of the JimmBotHardwareInterface
- * class. The JimmBotHardwareInterface is a class that implements the ROS
+ * @brief This file contains the implementation of the CombHardwareInterface
+ * class. The CombHardwareInterface is a class that implements the ROS
  * RobotHW interface. It provides an interface to interact with the hardware of
- * the JimmBot robot.
+ * the Comb robot.
  * @version 0.1
  * @date 2021-03-23
  *
@@ -37,7 +37,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "jimmbot_base/hardware_interface.hpp"  // for JimmBotHardwareInterface
+#include "sbrobotics_control/hardware_interface.hpp"  // for CombHardwareInterface
 
 #include <chrono>  // for std::chrono::milliseconds
 #include <thread>  // for std::thread
@@ -46,8 +46,8 @@ namespace {
 constexpr auto kOneSecond = 1;
 }  // namespace
 
-namespace jimmbot_base {
-JimmBotHardwareInterface::JimmBotHardwareInterface(rclcpp::Node::SharedPtr node)
+namespace sbrobotics_control {
+CombHardwareInterface::CombHardwareInterface(rclcpp::Node::SharedPtr node)
     : lights_(false, false),
       camera_angles_({}, {}),
       control_frequency_(kDefaultControlFrequency),
@@ -74,14 +74,14 @@ JimmBotHardwareInterface::JimmBotHardwareInterface(rclcpp::Node::SharedPtr node)
   node_->declare_parameter<std::string>(kRightWheelBackKey, std::string(kDefaultRightWheelBack));
   node_->get_parameter(kRightWheelBackKey, right_wheel_back_);
 
-  esp32_can_sub_ = node_->create_subscription<jimmbot_msgs::msg::CanFrameStamped>(
+  esp32_can_sub_ = node_->create_subscription<sbrobotics_interfaces::msg::CanFrameStamped>(
       kDefaultFeedbackTopic, 1,
-      [this](const jimmbot_msgs::msg::CanFrameStamped::ConstSharedPtr msg) {
+      [this](const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr msg) {
         CanFeedbackMsgCallback(msg);
       });
-  extn_data_sub_ = node_->create_subscription<jimmbot_msgs::msg::ExtnDataStamped>(
+  extn_data_sub_ = node_->create_subscription<sbrobotics_interfaces::msg::ExtnDataStamped>(
       kDefaultExtendedDataTopic, 1,
-      [this](const jimmbot_msgs::msg::ExtnDataStamped::ConstSharedPtr msg) {
+      [this](const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr msg) {
         ExtnDataMsgCallback(msg);
       });
   camera_tilt_front_sub_ = node_->create_subscription<std_msgs::msg::Float64>(
@@ -94,11 +94,11 @@ JimmBotHardwareInterface::JimmBotHardwareInterface(rclcpp::Node::SharedPtr node)
       [this](const std_msgs::msg::Float64::ConstSharedPtr msg) {
         CameraTiltBackCallback(msg);
       });
-  esp32_can_pub_ = node_->create_publisher<jimmbot_msgs::msg::CanFrameStamped>(
+  esp32_can_pub_ = node_->create_publisher<sbrobotics_interfaces::msg::CanFrameStamped>(
       kDefaultCommandTopic, 1);
 }
 
-void JimmBotHardwareInterface::write(const rclcpp::Time& /*time*/,
+void CombHardwareInterface::write(const rclcpp::Time& /*time*/,
                                      const rclcpp::Duration& /*period*/) {
   std::vector<CanMsgWrapperCommand> speed_commands{
       CanMsgWrapperCommand{std::ref(front_left_),
@@ -125,7 +125,7 @@ void JimmBotHardwareInterface::write(const rclcpp::Time& /*time*/,
   UpdateSpeedToHardware();
 }
 
-void JimmBotHardwareInterface::read(const rclcpp::Time& /*time*/,
+void CombHardwareInterface::read(const rclcpp::Time& /*time*/,
                                     const rclcpp::Duration& /*period*/) {
   std::vector<CanMsgWrapperCommand> feedbacks{
       CanMsgWrapperCommand{std::ref(front_left_),
@@ -144,7 +144,7 @@ void JimmBotHardwareInterface::read(const rclcpp::Time& /*time*/,
   UpdateJointsFromHardware();
 }
 
-void JimmBotHardwareInterface::UpdateJointsFromHardware() const {
+void CombHardwareInterface::UpdateJointsFromHardware() const {
   {
     joint_elements_[front_left_.TransmitId()].feedback =
         front_left_.GetWheelFeedbackStatus();
@@ -168,8 +168,8 @@ void JimmBotHardwareInterface::UpdateJointsFromHardware() const {
   }
 }
 
-void JimmBotHardwareInterface::UpdateSpeedToHardware() const {
-  jimmbot_msgs::msg::CanFrameStamped data_frame;
+void CombHardwareInterface::UpdateSpeedToHardware() const {
+  sbrobotics_interfaces::msg::CanFrameStamped data_frame;
 
   {
     data_frame.header.stamp = node_->now();
@@ -212,7 +212,7 @@ void JimmBotHardwareInterface::UpdateSpeedToHardware() const {
   }
 }
 
-void JimmBotHardwareInterface::UpdateAngleToKinectCameras() {
+void CombHardwareInterface::UpdateAngleToKinectCameras() {
   std_msgs::msg::Float64 angle;
 
   angle.data =
@@ -223,8 +223,8 @@ void JimmBotHardwareInterface::UpdateAngleToKinectCameras() {
   // @todo(issues/6): Publish angle to Kinect AUX node topic
 }
 
-void JimmBotHardwareInterface::CanFeedbackMsgCallback(
-  const jimmbot_msgs::msg::CanFrameStamped::ConstSharedPtr& feedback_msg) {
+void CombHardwareInterface::CanFeedbackMsgCallback(
+  const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr& feedback_msg) {
   std::vector<CanMsgWrapperCommand> update_status_frames_commands{
       CanMsgWrapperCommand{std::ref(front_left_),
                            CanMsgWrapperCommand::Command::kWheelStatusUpdate,
@@ -244,24 +244,24 @@ void JimmBotHardwareInterface::CanFeedbackMsgCallback(
   }
 }
 
-void JimmBotHardwareInterface::ExtnDataMsgCallback(
-  const jimmbot_msgs::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg) {
+void CombHardwareInterface::ExtnDataMsgCallback(
+  const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg) {
   lights_ = {extn_data_msg->extn_data.left_light_bulb,
              extn_data_msg->extn_data.right_light_bulb};
 }
 
-void JimmBotHardwareInterface::CameraTiltFrontCallback(
+void CombHardwareInterface::CameraTiltFrontCallback(
   const std_msgs::msg::Float64::ConstSharedPtr& angle) {
   camera_angles_.first = angle->data;
 }
 
-void JimmBotHardwareInterface::CameraTiltBackCallback(
+void CombHardwareInterface::CameraTiltBackCallback(
   const std_msgs::msg::Float64::ConstSharedPtr& angle) {
   camera_angles_.second = angle->data;
 }
 
 void ControlLoopCallback(
-    jimmbot_base::JimmBotHardwareInterface& hw,
+    sbrobotics_control::CombHardwareInterface& hw,
     rclcpp::Time& last_time) {
   const auto now = hw.GetTimeNow();
   const auto period = hw.GetElapsedTime(last_time);
@@ -270,12 +270,12 @@ void ControlLoopCallback(
   hw.write(now, period);
 }
 
-}  // end namespace jimmbot_base
+}  // end namespace sbrobotics_control
 
 int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
   auto node = std::make_shared<rclcpp::Node>("hardware_interface_node");
-  jimmbot_base::JimmBotHardwareInterface hardware_interface(node);
+  sbrobotics_control::CombHardwareInterface hardware_interface(node);
 
   auto last_time = hardware_interface.GetTimeNow();
   const double control_period_s =
@@ -283,7 +283,7 @@ int main(int argc, char** argv) {
   auto control_timer = node->create_wall_timer(
       std::chrono::duration<double>(control_period_s),
       [&hardware_interface, &last_time]() {
-        jimmbot_base::ControlLoopCallback(hardware_interface, last_time);
+        sbrobotics_control::ControlLoopCallback(hardware_interface, last_time);
       });
 
   rclcpp::spin(node);

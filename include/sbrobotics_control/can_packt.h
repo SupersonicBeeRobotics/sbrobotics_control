@@ -35,12 +35,12 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 #include <cstring>                         // for std::memcpy
-#include <jimmbot_msgs/msg/can_frame.hpp>  // for jimmbot_msgs::msg::CanFrame
+#include <sbrobotics_interfaces/msg/can_frame.hpp>  // for sbrobotics_interfaces::msg::CanFrame
 
-#include "constants.h"  // for jimmbot_base::k*
+#include "constants.h"  // for sbrobotics_control::k*
 
-#ifndef JIMMBOT_BASE_CAN_PACKT_H_
-#define JIMMBOT_BASE_CAN_PACKT_H_
+#ifndef SBROBOTICS_CONTROL_CAN_PACKT_H_
+#define SBROBOTICS_CONTROL_CAN_PACKT_H_
 
 using WheelStatus = struct WheelStatus {
   int command_id{0};
@@ -105,12 +105,12 @@ class CanPackt {
    */
   template <typename inType, typename outType>
   outType PackCompressed(const inType& wheel_status) const {
-    static_assert(sizeof(inType) <= jimmbot_base::kCanMaxDLen,
+    static_assert(sizeof(inType) <= sbrobotics_control::kCanMaxDLen,
                   "Struct is larger than CAN message data field size");
 
-    jimmbot_msgs::msg::CanFrame can_frame;
+    sbrobotics_interfaces::msg::CanFrame can_frame;
     can_frame.id = transmit_id_;
-    can_frame.dlc = jimmbot_base::kCanMaxDLen;
+    can_frame.dlc = sbrobotics_control::kCanMaxDLen;
 
     std::memcpy(can_frame.data.data(), &wheel_status, sizeof(inType));
 
@@ -128,7 +128,7 @@ class CanPackt {
    */
   template <typename inType, typename outType>
   outType UnpackCompressed(const inType& can_frame) const {
-    static_assert(sizeof(outType) <= jimmbot_base::kCanMaxDLen,
+    static_assert(sizeof(outType) <= sbrobotics_control::kCanMaxDLen,
                   "Struct is larger than CAN message data field size");
 
     outType data;
@@ -152,15 +152,15 @@ class CanPackt {
  * @return The packed data as a CAN frame.
  */
 template <>
-inline jimmbot_msgs::msg::CanFrame
-CanPackt::PackCompressed<WheelStatus, jimmbot_msgs::msg::CanFrame>(
+inline sbrobotics_interfaces::msg::CanFrame
+CanPackt::PackCompressed<WheelStatus, sbrobotics_interfaces::msg::CanFrame>(
     const WheelStatus& wheel_status) const {
-  static_assert(sizeof(CompressedWheelStatus) <= jimmbot_base::kCanMaxDLen,
+  static_assert(sizeof(CompressedWheelStatus) <= sbrobotics_control::kCanMaxDLen,
                 "Struct is larger than CAN message data field size");
 
-  jimmbot_msgs::msg::CanFrame can_frame;
+  sbrobotics_interfaces::msg::CanFrame can_frame;
   can_frame.id = transmit_id_;
-  can_frame.dlc = jimmbot_base::kCanMaxDLen;
+  can_frame.dlc = sbrobotics_control::kCanMaxDLen;
 
   // Compress the motor status data into a bit-field struct
   CompressedWheelStatus compressed_status;
@@ -180,19 +180,19 @@ CanPackt::PackCompressed<WheelStatus, jimmbot_msgs::msg::CanFrame>(
 
 /**
  * @brief Specialization of the PackCompressed template function for
- * unpacking a jimmbot_msgs::CanFrame into a WheelStatus
+ * unpacking a sbrobotics_interfaces::CanFrame into a WheelStatus
  *
  * @tparam inType The type of the input data.
  * @tparam outType The type of the output data.
- * @param jimmbot_msgs::CanFrame The input data to pack.
+ * @param sbrobotics_interfaces::CanFrame The input data to pack.
  * @return The packed data as a wheel status data structure.
  */
 template <>
 inline WheelStatus
-CanPackt::UnpackCompressed<jimmbot_msgs::msg::CanFrame, WheelStatus>(
-    const jimmbot_msgs::msg::CanFrame& can_frame) const {
+CanPackt::UnpackCompressed<sbrobotics_interfaces::msg::CanFrame, WheelStatus>(
+    const sbrobotics_interfaces::msg::CanFrame& can_frame) const {
   static_assert(
-      sizeof(jimmbot_msgs::msg::CanFrame::data) <= jimmbot_base::kCanMaxDLen,
+      sizeof(sbrobotics_interfaces::msg::CanFrame::data) <= sbrobotics_control::kCanMaxDLen,
       "Struct is larger than CAN message data field size");
 
   WheelStatus wheel_status;
@@ -211,4 +211,4 @@ CanPackt::UnpackCompressed<jimmbot_msgs::msg::CanFrame, WheelStatus>(
 
   return wheel_status;
 }
-#endif  // JIMMBOT_BASE_CAN_PACKT_H_
+#endif  // SBROBOTICS_CONTROL_CAN_PACKT_H_

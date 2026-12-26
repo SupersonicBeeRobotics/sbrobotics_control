@@ -1,4 +1,4 @@
-#include "jimmbot_sensors/ydlidar_g4_node.hpp"
+#include "comb_sensors/ydlidar_g4_node.hpp"
 
 int main(int argc, char * argv[]) {
     rclcpp::init(argc, argv);

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(jimmbot_hardware)
+project(sbrobotics_control)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -9,14 +9,9 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
-find_package(jimmbot_msgs REQUIRED)
-find_package(hardware_interface REQUIRED)
-find_package(controller_manager REQUIRED)
-
-find_package(PkgConfig QUIET)
-if(PkgConfig_FOUND)
-  pkg_check_modules(LIBUSB libusb-1.0)
-endif()
+find_package(sbrobotics_interfaces REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
 
 # ── can_msg_wrapper library ──────────────────────────────────────────────────
 add_library(can_msg_wrapper src/can_msg_wrapper.cpp)
@@ -27,7 +22,7 @@ target_include_directories(can_msg_wrapper PUBLIC
 target_link_libraries(can_msg_wrapper PUBLIC
   rclcpp::rclcpp
   ${std_msgs_TARGETS}
-  ${jimmbot_msgs_TARGETS}
+  ${sbrobotics_interfaces_TARGETS}
 )
 
 # ── hardware_interface node ──────────────────────────────────────────────────
@@ -39,7 +34,7 @@ target_link_libraries(hardware_interface PUBLIC
   can_msg_wrapper
   rclcpp::rclcpp
   ${std_msgs_TARGETS}
-  ${jimmbot_msgs_TARGETS}
+  ${sbrobotics_interfaces_TARGETS}
 )
 
 # ── extended_joy node ────────────────────────────────────────────────────────
@@ -52,21 +47,20 @@ target_link_libraries(extended_joy PUBLIC
   ${std_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
   sensor_msgs::sensor_msgs_library
-  ${jimmbot_msgs_TARGETS}
+  ${sbrobotics_interfaces_TARGETS}
 )
 
 # ── kinect_aux node ──────────────────────────────────────────────────────────
 add_executable(kinect_aux src/kinect_aux.cpp)
 target_include_directories(kinect_aux PRIVATE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  ${LIBUSB_INCLUDE_DIRS}
 )
 target_link_libraries(kinect_aux PUBLIC
   rclcpp::rclcpp
   ${std_msgs_TARGETS}
   ${sensor_msgs_TARGETS}
   sensor_msgs::sensor_msgs_library
-  ${LIBUSB_LIBRARIES}
+  PkgConfig::LIBUSB
 )
 
 # ── ydlidar_g4_node ──────────────────────────────────────────────────────────
@@ -109,9 +103,10 @@ install(
   DESTINATION include
 )
 
-install(
-  DIRECTORY config install launch media udev
-  DESTINATION share/${PROJECT_NAME}
-)
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(can_msg_wrapper_test test/can_msg_wrapper_test.cpp)
+  target_link_libraries(can_msg_wrapper_test can_msg_wrapper)
+endif()
 
 ament_package()

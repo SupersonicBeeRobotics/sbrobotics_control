@@ -1,10 +1,10 @@
 /**
- * @file jimmbot_hardware_interface.hpp
+ * @file sbrobotics_control_interface.hpp
  * @author Mergim Halimi (m.halimi123@gmail.com)
- * @brief This file contains the definitions of the JimmBotHardwareInterface
- * class. The JimmBotHardwareInterface is a class that implements the ROS
+ * @brief This file contains the definitions of the CombHardwareInterface
+ * class. The CombHardwareInterface is a class that implements the ROS
  * RobotHW interface. It provides an interface to interact with the hardware of
- * the JimmBot robot.
+ * the Comb robot.
  * @version 0.1
  * @date 2021-03-23
  *
@@ -37,21 +37,21 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef JIMMBOT_HARDWARE_INTERFACE_H_
-#define JIMMBOT_HARDWARE_INTERFACE_H_
+#ifndef SBROBOTICS_CONTROL_INTERFACE_H_
+#define SBROBOTICS_CONTROL_INTERFACE_H_
 
 #include <rclcpp/rclcpp.hpp>
-#include <jimmbot_msgs/msg/can_frame_stamped.hpp>  // for jimmbot_msgs::msg::CanFrameStamped
-#include <jimmbot_msgs/msg/extn_data_stamped.hpp>  // for jimmbot_msgs::msg::ExtnDataStamped
+#include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>  // for sbrobotics_interfaces::msg::CanFrameStamped
+#include <sbrobotics_interfaces/msg/extn_data_stamped.hpp>  // for sbrobotics_interfaces::msg::ExtnDataStamped
 #include <std_msgs/msg/float64.hpp>                // for std_msgs::msg::Float64
 
 #include "can_msg_wrapper.hpp"       // for CanMsgWrapper
-#include "jimmbot_base/constants.h"  // for jimmbot_base::k*
+#include "sbrobotics_control/constants.h"  // for sbrobotics_control::k*
 
 /**
- * @brief jimmbot_base namespace
+ * @brief sbrobotics_control namespace
  */
-namespace jimmbot_base {
+namespace sbrobotics_control {
 /**
  * @brief Returns a lambda function that calculates the index of the iterator in
  * the given collection.
@@ -69,13 +69,13 @@ auto GetIndex(Collection const& collection, size_t offset = 0) {
 }
 
 /**
- * @brief Definition of the JimmBotHardwareInterface class.
+ * @brief Definition of the CombHardwareInterface class.
  *
- * The JimmBotHardwareInterface is a class that implements the ROS RobotHW
+ * The CombHardwareInterface is a class that implements the ROS RobotHW
  * interface. It provides an interface to interact with the hardware of the
- * JimmBot robot.
+ * Comb robot.
  */
-class JimmBotHardwareInterface {
+class CombHardwareInterface {
  public:
   /**
    * @brief The Joint element structure.This struct is used to save the data for
@@ -87,12 +87,12 @@ class JimmBotHardwareInterface {
   };
 
   /**
-   * @brief Constructs a new JimmBotHardwareInterface object.
+   * @brief Constructs a new CombHardwareInterface object.
    *
    * @param nh A pointer to the ROS node handle.
    * @param nh_param A pointer to the ROS node handle for parameters.
    */
-  explicit JimmBotHardwareInterface(rclcpp::Node::SharedPtr node);
+  explicit CombHardwareInterface(rclcpp::Node::SharedPtr node);
 
   /**
    * @brief Register the controller interface
@@ -140,7 +140,7 @@ class JimmBotHardwareInterface {
    * @param feedback_msg The feedback message.
    */
   void CanFeedbackMsgCallback(
-      const jimmbot_msgs::msg::CanFrameStamped::ConstSharedPtr& feedback_msg);
+      const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr& feedback_msg);
 
   /**
    * @brief Callback function for external data message.
@@ -148,7 +148,7 @@ class JimmBotHardwareInterface {
    * @param extn_data_msg Pointer to the external data message.
    */
   void ExtnDataMsgCallback(
-      const jimmbot_msgs::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg);
+      const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg);
 
   /**
    * @brief Callback function for front camera tilt angle.
@@ -196,9 +196,9 @@ class JimmBotHardwareInterface {
       static_cast<uint8_t>(CanMsgWrapper::CanId::kFeedbackWheelBackRight));
 
   rclcpp::Node::SharedPtr node_;
-  rclcpp::Publisher<jimmbot_msgs::msg::CanFrameStamped>::SharedPtr esp32_can_pub_;
-  rclcpp::Subscription<jimmbot_msgs::msg::CanFrameStamped>::SharedPtr esp32_can_sub_;
-  rclcpp::Subscription<jimmbot_msgs::msg::ExtnDataStamped>::SharedPtr extn_data_sub_;
+  rclcpp::Publisher<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_pub_;
+  rclcpp::Subscription<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_sub_;
+  rclcpp::Subscription<sbrobotics_interfaces::msg::ExtnDataStamped>::SharedPtr extn_data_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_front_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_back_sub_;
   std::pair<bool, bool> lights_;
@@ -213,5 +213,5 @@ class JimmBotHardwareInterface {
   std::string right_wheel_front_;
   std::string right_wheel_back_;
 };
-}  // end namespace jimmbot_base
-#endif  // end JIMMBOT_HARDWARE_INTERFACE_H_
+}  // end namespace sbrobotics_control
+#endif  // end SBROBOTICS_CONTROL_INTERFACE_H_

@@ -1,7 +1,7 @@
 /**
  * @file constants.h
  * @brief This file defines various constants that are used throughout the
- * jimmbot_base namespace, including control frequencies, maximum wheel speeds,
+ * sbrobotics_control namespace, including control frequencies, maximum wheel speeds,
  * and topic names for feedback, commands, and camera tilt information.
  * @version 0.1
  * @date 2023-03-01
@@ -35,10 +35,10 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef JIMMBOT_BASE_CONSTANTS_H_
-#define JIMMBOT_BASE_CONSTANTS_H_
+#ifndef SBROBOTICS_CONTROL_CONSTANTS_H_
+#define SBROBOTICS_CONTROL_CONSTANTS_H_
 
-namespace jimmbot_base {
+namespace sbrobotics_control {
 
 constexpr auto kCanMaxDLen{8};
 constexpr auto kLightCanMsgId{0x31};
@@ -55,7 +55,7 @@ constexpr auto kDefaultMaxAllowedWheelSpeed{4.0};
 
 // Command topic constants
 constexpr auto kCommandFrameIdKey{"command_frame_id"};
-constexpr auto kDefaultCommandFrameId{"/jimmbot/hw/cmd"};
+constexpr auto kDefaultCommandFrameId{"/comb/hw/cmd"};
 constexpr auto kDefaultCommandTopic{"command/can_msg"};
 
 // Feedback topic constants
@@ -79,6 +79,6 @@ constexpr auto kRightWheelBackKey{"right_wheel_back"};
 constexpr auto kDefaultRightWheelBack{
     "wheel_axis_back_right_to_wheel_back_right"};
 
-}  // namespace jimmbot_base
+}  // namespace sbrobotics_control
 
-#endif  // JIMMBOT_BASE_CONSTANTS_H_
+#endif  // SBROBOTICS_CONTROL_CONSTANTS_H_

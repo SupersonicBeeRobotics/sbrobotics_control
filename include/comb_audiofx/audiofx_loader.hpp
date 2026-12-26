@@ -13,7 +13,7 @@
 
 #include "audiofx.hpp"
 
-namespace jimmbot_audiofx
+namespace comb_audiofx
 {
   class AudioFxLoader
   {
@@ -23,5 +23,5 @@ namespace jimmbot_audiofx
   private:
     AudioFX* audiofx_;
   };
-}//end namespace jimmbot_audiofx
+}//end namespace comb_audiofx
 #endif//end AUDIO_FX_H

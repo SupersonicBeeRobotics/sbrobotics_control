@@ -3,7 +3,7 @@
  * @author Mergim Halimi (m.halimi123@gmail.com)
  * @brief This file contains the definition of the CanMsgWrapper class.
  * CanMsgWrapper is a class that allows for the easy exchange of information
- * with the hardware of the JimmBot robot using the CAN (Controller Area
+ * with the hardware of the Comb robot using the CAN (Controller Area
  * Network) protocol. The class encapsulates a CAN message and provides methods
  * for setting and getting the message data, such as the ID, length, and
  * payload.
@@ -39,43 +39,43 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include "jimmbot_base/can_msg_wrapper.hpp"  // for CanMsgWrapper
+#include "sbrobotics_control/can_msg_wrapper.hpp"  // for CanMsgWrapper
 
-namespace jimmbot_base {
+namespace sbrobotics_control {
 
 void CanMsgWrapper::SetWheelCommandStatus(const WheelStatus& command_status) {
   std::lock_guard<std::mutex> lock(command_mutex_);
   command_status_ = command_status;
 }
 
-jimmbot_msgs::msg::CanFrame CanMsgWrapper::GetWheelCommandStatus() const {
+sbrobotics_interfaces::msg::CanFrame CanMsgWrapper::GetWheelCommandStatus() const {
   std::lock_guard<std::mutex> lock(command_mutex_);
   auto command = command_status_;
 
-  // Convert current velocity to Linear from RoboHW to jimmBOT
+  // Convert current velocity to Linear from RoboHW to comb
   command.velocity = AngularToLinear(command_status_.velocity);
 
-  return canpressor_->PackCompressed<WheelStatus, jimmbot_msgs::msg::CanFrame>(
+  return canpressor_->PackCompressed<WheelStatus, sbrobotics_interfaces::msg::CanFrame>(
       command);
 }
 
 WheelStatus CanMsgWrapper::GetWheelFeedbackStatus() const {
   std::lock_guard<std::mutex> lock(feedback_mutex_);
   auto feedback =
-      canpressor_->UnpackCompressed<jimmbot_msgs::msg::CanFrame, WheelStatus>(
+      canpressor_->UnpackCompressed<sbrobotics_interfaces::msg::CanFrame, WheelStatus>(
           feedback_status_);
 
-  // Convert received velocity to Angular for RoboHW from jimmBOT
+  // Convert received velocity to Angular for RoboHW from comb
   feedback.velocity = LinearToAngular(feedback.velocity);
 
   return feedback;
 }
 
-jimmbot_msgs::msg::CanFrame CanMsgWrapper::GetLightsInCan(
+sbrobotics_interfaces::msg::CanFrame CanMsgWrapper::GetLightsInCan(
     const std::pair<bool, bool>& lights) {
-  jimmbot_msgs::msg::CanFrame local;
-  local.id = jimmbot_base::kLightCanMsgId;
-  local.dlc = jimmbot_base::kCanMaxDLen;
+  sbrobotics_interfaces::msg::CanFrame local;
+  local.id = sbrobotics_control::kLightCanMsgId;
+  local.dlc = sbrobotics_control::kCanMaxDLen;
   local.data[static_cast<int>(CanMsgWrapper::LightsId::kLeftLightEnableBit)] =
       static_cast<unsigned char>(lights.first);
   local.data[static_cast<int>(CanMsgWrapper::LightsId::kRightLightEnableBit)] =
@@ -85,7 +85,7 @@ jimmbot_msgs::msg::CanFrame CanMsgWrapper::GetLightsInCan(
 }
 
 void CanMsgWrapper::UpdateWheelFeedbackStatusFrame(
-    jimmbot_msgs::msg::CanFrame status_frame) {
+    sbrobotics_interfaces::msg::CanFrame status_frame) {
   std::lock_guard<std::mutex> lock(feedback_mutex_);
   if (status_frame.id == canpressor_->ReceiveId()) {
     feedback_status_ = status_frame;
@@ -100,4 +100,4 @@ void CanMsgWrapperCommand::Execute() {
   }
 }
 
-}  // end namespace jimmbot_base
+}  // end namespace sbrobotics_control

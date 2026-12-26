@@ -3,7 +3,7 @@
  * @author Mergim Halimi (m.halimi123@gmail.com)
  * @brief This file contains the definition of the CanMsgWrapper class.
  * CanMsgWrapper is a class that allows for the easy exchange of information
- * with the hardware of the JimmBot robot using the CAN (Controller Area
+ * with the hardware of the Comb robot using the CAN (Controller Area
  * Network) protocol. The class encapsulates a CAN message and provides methods
  * for setting and getting the message data, such as the ID, length, and
  * payload.
@@ -39,11 +39,11 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef JIMMBOT_BASE_CAN_MSG_WRAPPER_H_
-#define JIMMBOT_BASE_CAN_MSG_WRAPPER_H_
+#ifndef SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_
+#define SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_
 
-#include <jimmbot_msgs/msg/can_frame.hpp>          // for jimmbot_msgs::msg::CanFrame
-#include <jimmbot_msgs/msg/can_frame_stamped.hpp>   // for jimmbot_msgs::msg::CanFrameStamped
+#include <sbrobotics_interfaces/msg/can_frame.hpp>          // for sbrobotics_interfaces::msg::CanFrame
+#include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>   // for sbrobotics_interfaces::msg::CanFrameStamped
 
 #include <functional>     // for std::function
 #include <memory>         // for std::unique_ptr
@@ -52,12 +52,12 @@
 
 #include "can_packt.h"  // for CanPackt
 
-namespace jimmbot_base {
+namespace sbrobotics_control {
 
 constexpr auto kWheelDiameter = 0.1651;
 
 inline std::ostream& operator<<(std::ostream& os,
-                         const std::shared_ptr<const jimmbot_msgs::msg::CanFrame>& obj) {
+                         const std::shared_ptr<const sbrobotics_interfaces::msg::CanFrame>& obj) {
   os << "Data length: " << std::hex << static_cast<double>(obj->dlc)
      << std::endl;
 
@@ -127,9 +127,9 @@ class CanMsgWrapper {
   /**
    * @brief Get the Speed In Can object
    *
-   * @return jimmbot_msgs::CanFrame
+   * @return sbrobotics_interfaces::CanFrame
    */
-  [[nodiscard]] jimmbot_msgs::msg::CanFrame GetWheelCommandStatus() const;
+  [[nodiscard]] sbrobotics_interfaces::msg::CanFrame GetWheelCommandStatus() const;
 
   /**
    * @brief Get the Status object
@@ -142,9 +142,9 @@ class CanMsgWrapper {
    * @brief Get the Lights In Can object
    *
    * @param lights
-   * @return jimmbot_msgs::CanFrame
+   * @return sbrobotics_interfaces::CanFrame
    */
-  [[nodiscard]] static jimmbot_msgs::msg::CanFrame GetLightsInCan(
+  [[nodiscard]] static sbrobotics_interfaces::msg::CanFrame GetLightsInCan(
       const std::pair<bool, bool>& lights);
 
   /**
@@ -152,7 +152,7 @@ class CanMsgWrapper {
    *
    * @param status_frame
    */
-  void UpdateWheelFeedbackStatusFrame(jimmbot_msgs::msg::CanFrame status_frame);
+  void UpdateWheelFeedbackStatusFrame(sbrobotics_interfaces::msg::CanFrame status_frame);
 
   [[nodiscard]] inline uint8_t TransmitId() const {
     return canpressor_->TransmitId();
@@ -183,7 +183,7 @@ class CanMsgWrapper {
 
  private:
   std::unique_ptr<CanPackt> canpressor_;
-  jimmbot_msgs::msg::CanFrame feedback_status_;
+  sbrobotics_interfaces::msg::CanFrame feedback_status_;
   mutable std::mutex feedback_mutex_;
   WheelStatus command_status_;
   mutable std::mutex command_mutex_;
@@ -219,7 +219,7 @@ class CanMsgWrapperCommand : Command {
 
   CanMsgWrapper& can_wrapper;
   Command command;
-  jimmbot_msgs::msg::CanFrame feedback_status;
+  sbrobotics_interfaces::msg::CanFrame feedback_status;
   WheelStatus command_status;
 
   CanMsgWrapperCommand(const CanMsgWrapperCommand&) = default;
@@ -234,7 +234,7 @@ class CanMsgWrapperCommand : Command {
         command_status(wheel_status) {}
 
   CanMsgWrapperCommand(std::reference_wrapper<CanMsgWrapper> can_wrapper,
-                       Command command, jimmbot_msgs::msg::CanFrame can_frame)
+                       Command command, sbrobotics_interfaces::msg::CanFrame can_frame)
       : can_wrapper(can_wrapper),
         command(command),
         feedback_status(can_frame) {}
@@ -260,5 +260,5 @@ class CanMsgWrapperCommand : Command {
   void Execute() override;
 };
 
-}  // end namespace jimmbot_base
-#endif  // end JIMMBOT_BASE_CAN_MSG_WRAPPER_H_
+}  // end namespace sbrobotics_control
+#endif  // end SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_

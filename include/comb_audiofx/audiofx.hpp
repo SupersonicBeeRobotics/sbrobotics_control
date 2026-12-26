@@ -17,10 +17,10 @@
 
 #include <sound_play/sound_play.h>
 #include <audio_common_msgs/AudioData.h>
-#include <jimmbot_msgs/ExtnDataStamped.h>
-#include <jimmbot_audiofx/audiofx.hpp>
+#include <sbrobotics_interfaces/ExtnDataStamped.h>
+#include <comb_audiofx/audiofx.hpp>
 
-namespace jimmbot_audiofx
+namespace comb_audiofx
 {
   class AudioFX
   {
@@ -32,7 +32,7 @@ namespace jimmbot_audiofx
      * 
      * @param extn_data_msg 
      */
-    void extnDataMsgCallback(const jimmbot_msgs::ExtnDataStamped::ConstPtr &extn_data_msg);
+    void extnDataMsgCallback(const sbrobotics_interfaces::ExtnDataStamped::ConstPtr &extn_data_msg);
 
   private:
     ros::Subscriber extn_data_sub_;
@@ -40,5 +40,5 @@ namespace jimmbot_audiofx
     sound_play::SoundClient sound_client_;
     bool is_called_{false};
   };
-}//end namespace jimmbot_audiofx
+}//end namespace comb_audiofx
 #endif//end AUDIO_FX_H

@@ -8,15 +8,20 @@
  * @copyright Copyright (c) 2021
  *
  */
-#include "jimmbot_base/can_msg_wrapper.hpp"
+#include "sbrobotics_control/can_msg_wrapper.hpp"
 
 #include <gtest/gtest.h>
 
-namespace jimmbot_base {
-TEST(TargetTest, test_ok) { ASSERT_TRUE(false); }
-}  // end namespace jimmbot_base
+namespace sbrobotics_control {
+TEST(CanMsgWrapperTest, PreservesLegacyLightFrameLayout) {
+  const auto left = CanMsgWrapper::GetLightsInCan({true, false});
+  const auto right = CanMsgWrapper::GetLightsInCan({false, true});
 
-int main(int argc, char** argv) {
-  ::testing::InitGoogleTest(&argc, argv);
-  return RUN_ALL_TESTS();
+  EXPECT_EQ(left.id, 0x31u);
+  EXPECT_EQ(left.dlc, 8u);
+  EXPECT_EQ(left.data[3], 1u);
+  EXPECT_EQ(left.data[7], 0u);
+  EXPECT_EQ(right.data[3], 0u);
+  EXPECT_EQ(right.data[7], 1u);
 }
+}  // namespace sbrobotics_control
