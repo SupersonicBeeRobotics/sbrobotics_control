@@ -27,7 +27,7 @@ SOFTWARE.
 <package format="3">
   <name>sbrobotics_control</name>
   <version>0.1.0</version>
-  <description>SB Robotics CAN frame conversion and legacy hardware nodes</description>
+  <description>CAN interface to the SB Robotics IO board</description>
 
   <author email="m.halimi@gmail.com">Mergim Halimi</author>
 
@@ -42,7 +42,6 @@ SOFTWARE.
 
   <depend>sbrobotics_interfaces</depend>
   <depend>std_msgs</depend>
-  <depend>sensor_msgs</depend>
   <depend>rclcpp</depend>
 
   <test_depend>ament_cmake_gtest</test_depend>

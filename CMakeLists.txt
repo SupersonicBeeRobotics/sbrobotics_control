@@ -8,7 +8,6 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(sensor_msgs REQUIRED)
 find_package(sbrobotics_interfaces REQUIRED)
 
 # ── can_msg_wrapper library ──────────────────────────────────────────────────
@@ -35,23 +34,6 @@ target_link_libraries(hardware_interface PUBLIC
   ${sbrobotics_interfaces_TARGETS}
 )
 
-# ── ydlidar_g4_node ──────────────────────────────────────────────────────────
-find_package(ydlidar_sdk QUIET)
-if(ydlidar_sdk_FOUND)
-  add_executable(ydlidar_g4_node src/ydlidar_g4_node.cpp)
-  target_include_directories(ydlidar_g4_node PRIVATE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  )
-  target_link_libraries(ydlidar_g4_node PUBLIC
-    rclcpp::rclcpp
-    ${sensor_msgs_TARGETS}
-    sensor_msgs::sensor_msgs_library
-    ydlidar_sdk::ydlidar_sdk
-  )
-else()
-  message(STATUS "ydlidar_sdk not found — skipping ydlidar_g4_node")
-endif()
-
 # ── install targets ──────────────────────────────────────────────────────────
 install(
   TARGETS
@@ -61,12 +43,6 @@ install(
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
-
-if(ydlidar_sdk_FOUND)
-  install(TARGETS ydlidar_g4_node
-    RUNTIME DESTINATION lib/${PROJECT_NAME}
-  )
-endif()
 
 install(
   DIRECTORY include/

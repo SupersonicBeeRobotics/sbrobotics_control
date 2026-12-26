@@ -1,10 +1,9 @@
 # SB Robotics Control
 
-Shared ROS 2 hardware and driver nodes for SB Robotics robots.
+CAN interface between ROS 2 and the SB Robotics IO board.
 
 ## Executables
 
 - **hardware_interface**: Sends wheel commands and reads wheel feedback as CAN frames
-- **ydlidar_g4_node**: YDLIDAR driver, built only when the YDLIDAR SDK is found
 
-> Note: Device drivers are moving to [sbrobotics_drivers](https://github.com/SupersonicBeeRobotics/sbrobotics_drivers); the Kinect and joystick nodes are already there. The audio, GPS and IMU sources are not built yet. Robot-specific launch files and parameters live in the robot repositories, for example `comb_bringup`.
+> Note: This node belongs to the original setup, where an ESP32 passed the frames on to CAN. It is not connected to the drive controller. A ros2_control driver that talks to the [IO board](https://github.com/SupersonicBeeRobotics/sbrobotics_io_board) directly will replace it.
