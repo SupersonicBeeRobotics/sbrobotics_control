@@ -60,7 +60,8 @@ constexpr auto kDefaultCommandTopic{"command/can_msg"};
 
 // Feedback topic constants
 constexpr auto kDefaultFeedbackTopic{"feedback/can_msg"};
-constexpr auto kDefaultExtendedDataTopic{"extn_data"};
+constexpr auto kDefaultLeftLightTopic{"light_left"};
+constexpr auto kDefaultRightLightTopic{"light_right"};
 
 // Camera tilt topic constants
 constexpr auto kDefaultFrontCameraTiltTopic{"camera_tilt_front"};

@@ -79,11 +79,12 @@ CombHardwareInterface::CombHardwareInterface(rclcpp::Node::SharedPtr node)
       [this](const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr msg) {
         CanFeedbackMsgCallback(msg);
       });
-  extn_data_sub_ = node_->create_subscription<sbrobotics_interfaces::msg::ExtnDataStamped>(
-      kDefaultExtendedDataTopic, 1,
-      [this](const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr msg) {
-        ExtnDataMsgCallback(msg);
-      });
+  light_left_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
+      kDefaultLeftLightTopic, 1,
+      [this](const std_msgs::msg::Bool& msg) { lights_.first = msg.data; });
+  light_right_sub_ = node_->create_subscription<std_msgs::msg::Bool>(
+      kDefaultRightLightTopic, 1,
+      [this](const std_msgs::msg::Bool& msg) { lights_.second = msg.data; });
   camera_tilt_front_sub_ = node_->create_subscription<std_msgs::msg::Float64>(
       kDefaultFrontCameraTiltTopic, 1,
       [this](const std_msgs::msg::Float64::ConstSharedPtr msg) {
@@ -242,12 +243,6 @@ void CombHardwareInterface::CanFeedbackMsgCallback(
   for (auto& status_frame_command : update_status_frames_commands) {
     status_frame_command.Execute();
   }
-}
-
-void CombHardwareInterface::ExtnDataMsgCallback(
-  const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg) {
-  lights_ = {extn_data_msg->extn_data.left_light_bulb,
-             extn_data_msg->extn_data.right_light_bulb};
 }
 
 void CombHardwareInterface::CameraTiltFrontCallback(

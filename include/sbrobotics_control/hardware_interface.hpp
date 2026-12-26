@@ -42,7 +42,7 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>  // for sbrobotics_interfaces::msg::CanFrameStamped
-#include <sbrobotics_interfaces/msg/extn_data_stamped.hpp>  // for sbrobotics_interfaces::msg::ExtnDataStamped
+#include <std_msgs/msg/bool.hpp>  // for std_msgs::msg::Bool
 #include <std_msgs/msg/float64.hpp>                // for std_msgs::msg::Float64
 
 #include "can_msg_wrapper.hpp"       // for CanMsgWrapper
@@ -143,14 +143,6 @@ class CombHardwareInterface {
       const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr& feedback_msg);
 
   /**
-   * @brief Callback function for external data message.
-   *
-   * @param extn_data_msg Pointer to the external data message.
-   */
-  void ExtnDataMsgCallback(
-      const sbrobotics_interfaces::msg::ExtnDataStamped::ConstSharedPtr& extn_data_msg);
-
-  /**
    * @brief Callback function for front camera tilt angle.
    *
    * @param angle Pointer to the front camera tilt angle.
@@ -198,7 +190,8 @@ class CombHardwareInterface {
   rclcpp::Node::SharedPtr node_;
   rclcpp::Publisher<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_pub_;
   rclcpp::Subscription<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_sub_;
-  rclcpp::Subscription<sbrobotics_interfaces::msg::ExtnDataStamped>::SharedPtr extn_data_sub_;
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr light_left_sub_;
+  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr light_right_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_front_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_back_sub_;
   std::pair<bool, bool> lights_;
