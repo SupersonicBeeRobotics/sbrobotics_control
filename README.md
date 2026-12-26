@@ -1,3 +1,12 @@
-# SB Robotics control
+# SB Robotics Control
 
-This ROS 2 package builds the standalone hardware interface node, CAN frame wrapper, extended joystick and Kinect USB auxiliary node. The YDLIDAR executable requires a discoverable SDK. Comb-specific launch, parameters, media and host rules are installed by comb_bringup in comb_robot. The physical node is not yet a ros2_control SystemInterface. Audio, legacy rosserial and sensor launch paths require further porting.
+Shared ROS 2 hardware and driver nodes for SB Robotics robots.
+
+## Executables
+
+- **hardware_interface**: Sends wheel commands and reads wheel feedback as CAN frames
+- **extended_joy**: Joystick extension buttons (lights, horn) on top of teleop
+- **kinect_aux**: Kinect tilt motor, LED and accelerometer over USB
+- **ydlidar_g4_node**: YDLIDAR driver, built only when the YDLIDAR SDK is found
+
+> Note: The audio, GPS and IMU sources are not built yet. Robot-specific launch files and parameters live in the robot repositories, for example `comb_bringup`.
