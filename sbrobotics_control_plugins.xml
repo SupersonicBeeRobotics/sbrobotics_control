@@ -1,0 +1,7 @@
+<library path="sbrobotics_control">
+  <class name="sbrobotics_control/IoBoardSystem"
+         type="sbrobotics_control::IoBoardSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Four wheels, horn and lights on the SB Robotics IO board, over CANopen</description>
+  </class>
+</library>

@@ -27,7 +27,7 @@ SOFTWARE.
 <package format="3">
   <name>sbrobotics_control</name>
   <version>0.1.0</version>
-  <description>CAN interface to the SB Robotics IO board</description>
+  <description>ros2_control plugin for the SB Robotics IO board</description>
 
   <author email="m.halimi@gmail.com">Mergim Halimi</author>
 
@@ -40,9 +40,11 @@ SOFTWARE.
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <depend>sbrobotics_interfaces</depend>
-  <depend>std_msgs</depend>
+  <depend>hardware_interface</depend>
+  <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>std_msgs</depend>
 
   <test_depend>ament_cmake_gtest</test_depend>
 

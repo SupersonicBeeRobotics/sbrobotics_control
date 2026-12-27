@@ -4,59 +4,42 @@ project(sbrobotics_control)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # can_packt.h: packed bit-field offsets only differ from GCC older than 4.4.
-  add_compile_options(-Wno-packed-bitfield-compat)
-endif()
 
 find_package(ament_cmake REQUIRED)
+find_package(hardware_interface REQUIRED)
+find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
 find_package(std_msgs REQUIRED)
-find_package(sbrobotics_interfaces REQUIRED)
 
-# ── can_msg_wrapper library ──────────────────────────────────────────────────
-add_library(can_msg_wrapper src/can_msg_wrapper.cpp)
-target_include_directories(can_msg_wrapper PUBLIC
+add_library(sbrobotics_control SHARED
+  src/can_socket.cpp
+  src/io_board_client.cpp
+  src/io_board_system.cpp
+)
+target_include_directories(sbrobotics_control PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(can_msg_wrapper PUBLIC
+target_link_libraries(sbrobotics_control PUBLIC
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
   rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
   ${std_msgs_TARGETS}
-  ${sbrobotics_interfaces_TARGETS}
 )
+pluginlib_export_plugin_description_file(hardware_interface sbrobotics_control_plugins.xml)
 
-# ── hardware_interface node ──────────────────────────────────────────────────
-add_executable(hardware_interface src/hardware_interface.cpp)
-target_include_directories(hardware_interface PRIVATE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
-target_link_libraries(hardware_interface PUBLIC
-  can_msg_wrapper
-  rclcpp::rclcpp
-  ${std_msgs_TARGETS}
-  ${sbrobotics_interfaces_TARGETS}
-)
-
-# ── install targets ──────────────────────────────────────────────────────────
-install(
-  TARGETS
-    can_msg_wrapper
-    hardware_interface
+install(TARGETS sbrobotics_control
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
-  RUNTIME DESTINATION lib/${PROJECT_NAME}
-)
-
-install(
-  DIRECTORY include/
-  DESTINATION include
+  RUNTIME DESTINATION bin
 )
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(can_msg_wrapper_test test/can_msg_wrapper_test.cpp)
-  target_link_libraries(can_msg_wrapper_test can_msg_wrapper)
+  ament_add_gtest(io_board_client_test test/io_board_client_test.cpp)
+  target_link_libraries(io_board_client_test sbrobotics_control)
 endif()
 
 ament_package()
