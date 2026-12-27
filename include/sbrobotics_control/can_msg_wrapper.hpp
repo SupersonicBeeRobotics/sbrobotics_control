@@ -39,11 +39,10 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_
-#define SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_
+#pragma once
 
-#include <sbrobotics_interfaces/msg/can_frame.hpp>          // for sbrobotics_interfaces::msg::CanFrame
-#include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>   // for sbrobotics_interfaces::msg::CanFrameStamped
+#include <sbrobotics_interfaces/msg/can_frame.hpp>  // for sbrobotics_interfaces::msg::CanFrame
+#include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>  // for sbrobotics_interfaces::msg::CanFrameStamped
 
 #include <functional>     // for std::function
 #include <memory>         // for std::unique_ptr
@@ -56,8 +55,9 @@ namespace sbrobotics_control {
 
 constexpr auto kWheelDiameter = 0.1651;
 
-inline std::ostream& operator<<(std::ostream& os,
-                         const std::shared_ptr<const sbrobotics_interfaces::msg::CanFrame>& obj) {
+inline std::ostream& operator<<(
+    std::ostream& os,
+    const std::shared_ptr<const sbrobotics_interfaces::msg::CanFrame>& obj) {
   os << "Data length: " << std::hex << static_cast<double>(obj->dlc)
      << std::endl;
 
@@ -114,7 +114,7 @@ class CanMsgWrapper {
    * @param receive_id
    */
   CanMsgWrapper(uint8_t transmit_id, uint8_t receive_id)
-      : canpressor_(std::make_unique<CanPackt>(transmit_id, receive_id)){};
+      : canpressor_(std::make_unique<CanPackt>(transmit_id, receive_id)) {};
 
   /**
    * @brief Set the Speed object
@@ -129,7 +129,8 @@ class CanMsgWrapper {
    *
    * @return sbrobotics_interfaces::CanFrame
    */
-  [[nodiscard]] sbrobotics_interfaces::msg::CanFrame GetWheelCommandStatus() const;
+  [[nodiscard]] sbrobotics_interfaces::msg::CanFrame GetWheelCommandStatus()
+      const;
 
   /**
    * @brief Get the Status object
@@ -152,7 +153,8 @@ class CanMsgWrapper {
    *
    * @param status_frame
    */
-  void UpdateWheelFeedbackStatusFrame(sbrobotics_interfaces::msg::CanFrame status_frame);
+  void UpdateWheelFeedbackStatusFrame(
+      sbrobotics_interfaces::msg::CanFrame status_frame);
 
   [[nodiscard]] inline uint8_t TransmitId() const {
     return canpressor_->TransmitId();
@@ -234,7 +236,8 @@ class CanMsgWrapperCommand : Command {
         command_status(wheel_status) {}
 
   CanMsgWrapperCommand(std::reference_wrapper<CanMsgWrapper> can_wrapper,
-                       Command command, sbrobotics_interfaces::msg::CanFrame can_frame)
+                       Command command,
+                       sbrobotics_interfaces::msg::CanFrame can_frame)
       : can_wrapper(can_wrapper),
         command(command),
         feedback_status(can_frame) {}
@@ -243,22 +246,23 @@ class CanMsgWrapperCommand : Command {
                        Command command)
       : can_wrapper(can_wrapper), command(command) {}
 
-  std::unordered_map<Command, const std::function<void()>, CommandHash> type2func{
-      {Command::kWheelOff,
-       [&]() { return can_wrapper.SetWheelCommandStatus(command_status); }},
-      {Command::kWheelOn,
-       [&]() { return can_wrapper.SetWheelCommandStatus(command_status); }},
-      {Command::kWheelStatus,
-       [&]() { return can_wrapper.GetWheelFeedbackStatus(); }},
-      {Command::kWheelStatusUpdate,
-       [&]() {
-         return can_wrapper.UpdateWheelFeedbackStatusFrame(feedback_status);
-       }},
-      {Command::kWheelSpeed,
-       [&]() { return can_wrapper.SetWheelCommandStatus(command_status); }}};
+  std::unordered_map<Command, const std::function<void()>, CommandHash>
+      type2func{
+          {Command::kWheelOff,
+           [&]() { return can_wrapper.SetWheelCommandStatus(command_status); }},
+          {Command::kWheelOn,
+           [&]() { return can_wrapper.SetWheelCommandStatus(command_status); }},
+          {Command::kWheelStatus,
+           [&]() { return can_wrapper.GetWheelFeedbackStatus(); }},
+          {Command::kWheelStatusUpdate,
+           [&]() {
+             return can_wrapper.UpdateWheelFeedbackStatusFrame(feedback_status);
+           }},
+          {Command::kWheelSpeed, [&]() {
+             return can_wrapper.SetWheelCommandStatus(command_status);
+           }}};
 
   void Execute() override;
 };
 
 }  // end namespace sbrobotics_control
-#endif  // end SBROBOTICS_CONTROL_CAN_MSG_WRAPPER_H_

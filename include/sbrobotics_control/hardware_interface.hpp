@@ -37,15 +37,14 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef SBROBOTICS_CONTROL_INTERFACE_H_
-#define SBROBOTICS_CONTROL_INTERFACE_H_
+#pragma once
 
 #include <rclcpp/rclcpp.hpp>
 #include <sbrobotics_interfaces/msg/can_frame_stamped.hpp>  // for sbrobotics_interfaces::msg::CanFrameStamped
-#include <std_msgs/msg/bool.hpp>  // for std_msgs::msg::Bool
-#include <std_msgs/msg/float64.hpp>                // for std_msgs::msg::Float64
+#include <std_msgs/msg/bool.hpp>     // for std_msgs::msg::Bool
+#include <std_msgs/msg/float64.hpp>  // for std_msgs::msg::Float64
 
-#include "can_msg_wrapper.hpp"       // for CanMsgWrapper
+#include "can_msg_wrapper.hpp"             // for CanMsgWrapper
 #include "sbrobotics_control/constants.h"  // for sbrobotics_control::k*
 
 /**
@@ -130,7 +129,8 @@ class CombHardwareInterface {
    * @param last_time The last update time.
    * @return The elapsed time.
    */
-  [[nodiscard]] inline rclcpp::Duration GetElapsedTime(rclcpp::Time last_time) const {
+  [[nodiscard]] inline rclcpp::Duration GetElapsedTime(
+      rclcpp::Time last_time) const {
     return this->GetTimeNow() - last_time;
   }
 
@@ -140,21 +140,24 @@ class CombHardwareInterface {
    * @param feedback_msg The feedback message.
    */
   void CanFeedbackMsgCallback(
-      const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr& feedback_msg);
+      const sbrobotics_interfaces::msg::CanFrameStamped::ConstSharedPtr&
+          feedback_msg);
 
   /**
    * @brief Callback function for front camera tilt angle.
    *
    * @param angle Pointer to the front camera tilt angle.
    */
-  void CameraTiltFrontCallback(const std_msgs::msg::Float64::ConstSharedPtr& angle);
+  void CameraTiltFrontCallback(
+      const std_msgs::msg::Float64::ConstSharedPtr& angle);
 
   /**
    * @brief Callback function for back camera tilt angle.
    *
    * @param angle Pointer to the back camera tilt angle.
    */
-  void CameraTiltBackCallback(const std_msgs::msg::Float64::ConstSharedPtr& angle);
+  void CameraTiltBackCallback(
+      const std_msgs::msg::Float64::ConstSharedPtr& angle);
 
  private:
   /**
@@ -188,10 +191,13 @@ class CombHardwareInterface {
       static_cast<uint8_t>(CanMsgWrapper::CanId::kFeedbackWheelBackRight));
 
   rclcpp::Node::SharedPtr node_;
-  rclcpp::Publisher<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_pub_;
-  rclcpp::Subscription<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr esp32_can_sub_;
+  rclcpp::Publisher<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr
+      esp32_can_pub_;
+  rclcpp::Subscription<sbrobotics_interfaces::msg::CanFrameStamped>::SharedPtr
+      esp32_can_sub_;
   rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr lights_sub_;
-  rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_front_sub_;
+  rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr
+      camera_tilt_front_sub_;
   rclcpp::Subscription<std_msgs::msg::Float64>::SharedPtr camera_tilt_back_sub_;
   std::pair<bool, bool> lights_;
   std::pair<float, float> camera_angles_;
@@ -206,4 +212,3 @@ class CombHardwareInterface {
   std::string right_wheel_back_;
 };
 }  // end namespace sbrobotics_control
-#endif  // end SBROBOTICS_CONTROL_INTERFACE_H_

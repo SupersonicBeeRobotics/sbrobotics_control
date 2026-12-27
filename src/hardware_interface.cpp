@@ -48,11 +48,11 @@ constexpr auto kOneSecond = 1;
 
 namespace sbrobotics_control {
 CombHardwareInterface::CombHardwareInterface(rclcpp::Node::SharedPtr node)
-    : lights_(false, false),
+    : node_(node),
+      lights_(false, false),
       camera_angles_({}, {}),
       control_frequency_(kDefaultControlFrequency),
-      max_wheel_speed_(kDefaultMaxAllowedWheelSpeed),
-      node_(node) {
+      max_wheel_speed_(kDefaultMaxAllowedWheelSpeed) {
   node_->declare_parameter<double>(kControlFrequencyKey, kDefaultControlFrequency);
   node_->get_parameter(kControlFrequencyKey, control_frequency_);
 

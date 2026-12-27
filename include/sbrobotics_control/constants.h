@@ -1,8 +1,8 @@
 /**
  * @file constants.h
  * @brief This file defines various constants that are used throughout the
- * sbrobotics_control namespace, including control frequencies, maximum wheel speeds,
- * and topic names for feedback, commands, and camera tilt information.
+ * sbrobotics_control namespace, including control frequencies, maximum wheel
+ * speeds, and topic names for feedback, commands, and camera tilt information.
  * @version 0.1
  * @date 2023-03-01
  *
@@ -35,8 +35,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#ifndef SBROBOTICS_CONTROL_CONSTANTS_H_
-#define SBROBOTICS_CONTROL_CONSTANTS_H_
+#pragma once
 
 namespace sbrobotics_control {
 
@@ -80,5 +79,3 @@ constexpr auto kDefaultRightWheelBack{
     "wheel_axis_back_right_to_wheel_back_right"};
 
 }  // namespace sbrobotics_control
-
-#endif  // SBROBOTICS_CONTROL_CONSTANTS_H_

@@ -34,13 +34,12 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-#include <cstring>                         // for std::memcpy
+#pragma once
+
+#include <cstring>                                  // for std::memcpy
 #include <sbrobotics_interfaces/msg/can_frame.hpp>  // for sbrobotics_interfaces::msg::CanFrame
 
 #include "constants.h"  // for sbrobotics_control::k*
-
-#ifndef SBROBOTICS_CONTROL_CAN_PACKT_H_
-#define SBROBOTICS_CONTROL_CAN_PACKT_H_
 
 using WheelStatus = struct WheelStatus {
   int command_id{0};
@@ -54,8 +53,9 @@ using WheelStatus = struct WheelStatus {
  * @brief Defines a bit-field struct to represent the compressed motor status
  * data
  */
-// @todo(jimmyhalimi): Old struct was 9 Byte, the new one is 7. Check the
-// warning for offset of packed bit-field.
+// GCC notes that packed bit-field offsets changed in GCC 4.4. This only matters
+// when exchanging data with code built by an older GCC, so CMakeLists.txt
+// silences the note.
 using CompressedWheelStatus =
     struct __attribute__((packed)) CompressedWheelStatus {
   uint8_t command_id : 7; /**< Command ID (7 bits), Range 0 to 127 */
@@ -66,6 +66,8 @@ using CompressedWheelStatus =
   int8_t velocity : 8;    /**< Velocity (signed 8-bit magnitude), Range -5.95
                              to 5.95 */
 };
+static_assert(sizeof(CompressedWheelStatus) == 7,
+              "CompressedWheelStatus must stay 7 bytes on the CAN bus");
 
 /**
  * @brief A class for packing and unpacking compressed CAN messages
@@ -79,7 +81,7 @@ class CanPackt {
    * @param receive_id the ID of the receiver node
    */
   CanPackt(uint8_t transmit_id, uint8_t receive_id)
-      : transmit_id_(transmit_id), receive_id_(receive_id){};
+      : transmit_id_(transmit_id), receive_id_(receive_id) {};
 
   /**
    * @brief Returns the transmit ID value.
@@ -155,8 +157,9 @@ template <>
 inline sbrobotics_interfaces::msg::CanFrame
 CanPackt::PackCompressed<WheelStatus, sbrobotics_interfaces::msg::CanFrame>(
     const WheelStatus& wheel_status) const {
-  static_assert(sizeof(CompressedWheelStatus) <= sbrobotics_control::kCanMaxDLen,
-                "Struct is larger than CAN message data field size");
+  static_assert(
+      sizeof(CompressedWheelStatus) <= sbrobotics_control::kCanMaxDLen,
+      "Struct is larger than CAN message data field size");
 
   sbrobotics_interfaces::msg::CanFrame can_frame;
   can_frame.id = transmit_id_;
@@ -191,9 +194,9 @@ template <>
 inline WheelStatus
 CanPackt::UnpackCompressed<sbrobotics_interfaces::msg::CanFrame, WheelStatus>(
     const sbrobotics_interfaces::msg::CanFrame& can_frame) const {
-  static_assert(
-      sizeof(sbrobotics_interfaces::msg::CanFrame::data) <= sbrobotics_control::kCanMaxDLen,
-      "Struct is larger than CAN message data field size");
+  static_assert(sizeof(sbrobotics_interfaces::msg::CanFrame::data) <=
+                    sbrobotics_control::kCanMaxDLen,
+                "Struct is larger than CAN message data field size");
 
   WheelStatus wheel_status;
 
@@ -211,4 +214,3 @@ CanPackt::UnpackCompressed<sbrobotics_interfaces::msg::CanFrame, WheelStatus>(
 
   return wheel_status;
 }
-#endif  // SBROBOTICS_CONTROL_CAN_PACKT_H_

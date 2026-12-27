@@ -1,8 +1,12 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(sbrobotics_control)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  # can_packt.h: packed bit-field offsets only differ from GCC older than 4.4.
+  add_compile_options(-Wno-packed-bitfield-compat)
 endif()
 
 find_package(ament_cmake REQUIRED)
